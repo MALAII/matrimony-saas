@@ -7,12 +7,25 @@ const ROOT_DOMAINS = new Set([
   'www.matrimonysaas.com'
 ]);
 
+const CONFIGURED_ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || '')
+  .trim()
+  .toLowerCase()
+  .replace(/^www\./, '');
+
+if (CONFIGURED_ROOT_DOMAIN) {
+  ROOT_DOMAINS.add(CONFIGURED_ROOT_DOMAIN);
+  ROOT_DOMAINS.add(`www.${CONFIGURED_ROOT_DOMAIN}`);
+}
+
 export function middleware(req) {
   const url = req.nextUrl;
   const hostname = req.headers.get('host') || '';
   const currentHost = hostname.split(':')[0].toLowerCase();
 
-  if (ROOT_DOMAINS.has(currentHost)) {
+  if (
+    ROOT_DOMAINS.has(currentHost) ||
+    currentHost.endsWith('.vercel.app')
+  ) {
     return NextResponse.next();
   }
 
@@ -22,7 +35,14 @@ export function middleware(req) {
   if (currentHost.endsWith('.localhost')) {
     tenantKey = currentHost.replace('.localhost', '');
   }
-  // Platform subdomain: e.g. "kalyan.matrimonysaas.com"
+  // Configured platform root subdomain: e.g. "kalyan.yourdomain.com"
+  else if (CONFIGURED_ROOT_DOMAIN && currentHost.endsWith(`.${CONFIGURED_ROOT_DOMAIN}`)) {
+    const sub = currentHost.replace(`.${CONFIGURED_ROOT_DOMAIN}`, '');
+    if (sub && sub !== 'www') {
+      tenantKey = sub;
+    }
+  }
+  // Default platform subdomain: e.g. "kalyan.matrimonysaas.com"
   else if (currentHost.endsWith('.matrimonysaas.com')) {
     const sub = currentHost.replace('.matrimonysaas.com', '');
     if (sub && sub !== 'www') {
