@@ -8,7 +8,7 @@ const mongoose = require('mongoose');
 const { computeCompatibility } = require('../src/utils/compatibility');
 const { applyProfilePrivacy } = require('../src/utils/privacy');
 const { parseUploadPath } = require('../src/controllers/fileController');
-const { assertTenantAvailable } = require('../src/middlewares/tenantResolver');
+const { assertTenantAvailable, isPlatformRootHost } = require('../src/middlewares/tenantResolver');
 const { isUserActive } = require('../src/middlewares/auth');
 const {
   generateSecureOtp,
@@ -168,6 +168,84 @@ test('tenant availability guard rejects missing, suspended, and canceled tenants
   assert.equal(assertTenantAvailable({ isActive: true, saasSubscription: { status: 'canceled' } }).status, 403);
   assert.equal(assertTenantAvailable({ isActive: true, saasSubscription: { status: 'trialing' } }).ok, true);
   assert.equal(assertTenantAvailable({ isActive: true, saasSubscription: { status: 'active' } }).ok, true);
+});
+
+test('tenantResolver treats Render/Railway/API platform hosts as non-tenant root hosts while preserving isolation', async () => {
+  const { createTenantResolver } = require('../src/middlewares/tenantResolver');
+  const Tenant = require('../src/models/Tenant');
+
+  assert.equal(isPlatformRootHost('localhost'), true);
+  assert.equal(isPlatformRootHost('matrimonysaas.com'), true);
+  assert.equal(isPlatformRootHost('api.matrimonysaas.com'), true);
+  assert.equal(isPlatformRootHost('matrimony-saas.onrender.com'), true);
+  assert.equal(isPlatformRootHost('royal.matrimonysaas.com'), false);
+  assert.equal(isPlatformRootHost('customagency.example'), false);
+
+  const origFindOne = Tenant.findOne;
+  const origFindById = Tenant.findById;
+  const tenantA = {
+    _id: new mongoose.Types.ObjectId(),
+    subdomain: 'alpha',
+    isActive: true,
+    saasSubscription: { plan: 'trial', status: 'trialing', expiresAt: new Date(Date.now() + 86400000) }
+  };
+  const tenantB = {
+    _id: new mongoose.Types.ObjectId(),
+    subdomain: 'beta',
+    isActive: true,
+    saasSubscription: { plan: 'trial', status: 'trialing', expiresAt: new Date(Date.now() + 86400000) }
+  };
+  Tenant.findOne = async (q) => {
+    const key = q?.$or?.[0]?.subdomain || q?.subdomain;
+    if (key === 'alpha') return tenantA;
+    if (key === 'beta') return tenantB;
+    return null;
+  };
+  Tenant.findById = async (id) => (String(id) === String(tenantA._id) ? tenantA : String(id) === String(tenantB._id) ? tenantB : null);
+
+  const runMw = (headers) =>
+    new Promise((resolve) => {
+      const res = {
+        statusCode: 200,
+        body: null,
+        status(code) { this.statusCode = code; return this; },
+        json(payload) { this.body = payload; resolve({ nextCalled: false, statusCode: this.statusCode, body: payload }); }
+      };
+      const req = { headers, query: {} };
+      createTenantResolver()(req, res, () => resolve({ nextCalled: true, tenantId: String(req.tenantId) }));
+    });
+
+  try {
+    // Render host + valid subdomain header resolves cleanly
+    const okRender = await runMw({ host: 'matrimony-saas.onrender.com', 'x-tenant-subdomain': 'alpha' });
+    assert.equal(okRender.nextCalled, true);
+    assert.equal(okRender.tenantId, String(tenantA._id));
+
+    // Render host + NO tenant hints still returns 404
+    const missingHints = await runMw({ host: 'matrimony-saas.onrender.com' });
+    assert.equal(missingHints.nextCalled, false);
+    assert.equal(missingHints.statusCode, 404);
+
+    // Render host + mismatched x-tenant-id vs x-tenant-subdomain STILL returns 403 conflict
+    const mismatchHeaders = await runMw({
+      host: 'matrimony-saas.onrender.com',
+      'x-tenant-id': String(tenantA._id),
+      'x-tenant-subdomain': 'beta'
+    });
+    assert.equal(mismatchHeaders.nextCalled, false);
+    assert.equal(mismatchHeaders.statusCode, 403);
+
+    // Tenant subdomain Host + conflicting header STILL returns 403 conflict
+    const mismatchHost = await runMw({
+      host: 'alpha.matrimonysaas.com',
+      'x-tenant-subdomain': 'beta'
+    });
+    assert.equal(mismatchHost.nextCalled, false);
+    assert.equal(mismatchHost.statusCode, 403);
+  } finally {
+    Tenant.findOne = origFindOne;
+    Tenant.findById = origFindById;
+  }
 });
 
 test('active user status helper rejects suspended, deactivated, pending, and missing users', () => {

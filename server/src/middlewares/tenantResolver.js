@@ -2,7 +2,44 @@ const mongoose = require('mongoose');
 const Tenant = require('../models/Tenant');
 const { resolveSubscriptionState } = require('../utils/usageLedger');
 
-const ROOT_HOSTS = new Set(['localhost', '127.0.0.1', 'matrimonysaas.com', 'www.matrimonysaas.com']);
+const BASE_ROOT_HOSTS = ['localhost', '127.0.0.1', 'matrimonysaas.com', 'www.matrimonysaas.com', 'api.matrimonysaas.com'];
+
+const extractHostname = (raw) => {
+  const val = String(raw || '').trim().toLowerCase();
+  if (!val) return '';
+  try {
+    const parsed = val.includes('://') ? new URL(val).hostname : val.split('/')[0].split(':')[0];
+    return parsed.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return val.split('/')[0].split(':')[0].toLowerCase().replace(/^www\./, '');
+  }
+};
+
+const isPlatformRootHost = (cleanHost) => {
+  if (!cleanHost) return true;
+  if (BASE_ROOT_HOSTS.includes(cleanHost)) return true;
+
+  const rootDomain = extractHostname(process.env.ROOT_DOMAIN);
+  if (rootDomain && (cleanHost === rootDomain || cleanHost === `api.${rootDomain}`)) {
+    return true;
+  }
+
+  const configuredApiHosts = [
+    extractHostname(process.env.RENDER_EXTERNAL_HOSTNAME),
+    extractHostname(process.env.RENDER_EXTERNAL_URL),
+    extractHostname(process.env.API_HOST),
+    extractHostname(process.env.API_URL)
+  ].filter(Boolean);
+
+  if (configuredApiHosts.includes(cleanHost)) return true;
+
+  // Treat shared PaaS API hosts (e.g. Render / Railway) as non-tenant hosts
+  if (cleanHost.endsWith('.onrender.com') || cleanHost.endsWith('.railway.app')) {
+    return true;
+  }
+
+  return false;
+};
 
 const assertTenantAvailable = (tenant, options = {}) => {
   const { allowExpired = false, allowGrace = true } = options;
@@ -98,7 +135,7 @@ const createTenantResolver = ({ allowExpired = false, allowGrace = true } = {}) 
       candidates.push({ source: 'subdomain', tenant: tenantByKey });
     }
 
-    if (cleanHost && !ROOT_HOSTS.has(cleanHost)) {
+    if (cleanHost && !isPlatformRootHost(cleanHost)) {
       let tenantByHost = null;
       if (cleanHost.endsWith('.localhost')) {
         const sub = cleanHost.slice(0, -'.localhost'.length);
@@ -175,4 +212,5 @@ module.exports = tenantResolver;
 module.exports.tenantResolver = tenantResolver;
 module.exports.createTenantResolver = createTenantResolver;
 module.exports.assertTenantAvailable = assertTenantAvailable;
+module.exports.isPlatformRootHost = isPlatformRootHost;
 module.exports.requireNonGracePeriod = requireNonGracePeriod;
