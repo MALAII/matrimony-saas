@@ -92,7 +92,20 @@ export async function apiUpload(path, { subdomain, formData, token } = {}) {
   return data;
 }
 
-export function resolveMediaUrl(url, fallback = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80') {
+export const DEFAULT_AVATAR_URL =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' +
+      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#cbd5e1"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="400" height="400" fill="url(#bg)"/>' +
+      '<circle cx="200" cy="150" r="68" fill="#94a3b8"/>' +
+      '<path d="M84 352c16-70 64-112 116-112s100 42 116 112" fill="#94a3b8"/>' +
+      '</svg>'
+  );
+
+export function resolveMediaUrl(url, fallback = DEFAULT_AVATAR_URL) {
   if (!url) return fallback;
   if (url.startsWith('/uploads/') || url.startsWith('/api/files/')) return `${API_ORIGIN}${url}`;
   return url;

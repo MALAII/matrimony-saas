@@ -1695,7 +1695,7 @@ export default function TenantAdminDashboard({ params }) {
             <div className="lg:col-span-1">
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm sticky top-24 space-y-4">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                  Live Preview Preview
+                  Live Preview
                 </span>
 
                 <div className="p-4 rounded-2xl border border-slate-200 space-y-3">

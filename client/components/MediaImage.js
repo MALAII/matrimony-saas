@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { fetchProtectedBlob, getAuthSession, isProtectedMediaUrl, resolveMediaUrl } from '../lib/api';
+import { DEFAULT_AVATAR_URL, fetchProtectedBlob, getAuthSession, isProtectedMediaUrl, resolveMediaUrl } from '../lib/api';
 
-const DEFAULT_FALLBACK =
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
+const DEFAULT_FALLBACK = DEFAULT_AVATAR_URL;
 
 /**
  * Renders member photos seamlessly whether public or protected behind JWT + tenant privacy guards.

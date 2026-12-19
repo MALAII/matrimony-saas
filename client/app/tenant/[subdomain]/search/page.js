@@ -32,6 +32,20 @@ export default function TenantSearchPage({ params, searchParams }) {
   const [searchError, setSearchError] = useState(null);
   const [portalError, setPortalError] = useState(null);
   const [authTrigger, setAuthTrigger] = useState({ open: false, mode: 'login', seq: 0 });
+  const [isTenantAdmin, setIsTenantAdmin] = useState(false);
+
+  useEffect(() => {
+    const syncRole = () => {
+      setIsTenantAdmin(getAuthSession(subdomain).user?.role === 'tenant_admin');
+    };
+    syncRole();
+    window.addEventListener('matrimony-auth-changed', syncRole);
+    window.addEventListener('storage', syncRole);
+    return () => {
+      window.removeEventListener('matrimony-auth-changed', syncRole);
+      window.removeEventListener('storage', syncRole);
+    };
+  }, [subdomain]);
 
   const [filters, setFilters] = useState({
     gender: searchParams?.gender || 'female',
@@ -487,7 +501,7 @@ export default function TenantSearchPage({ params, searchParams }) {
                             </p>
                           </div>
 
-                          {profile.compatibility && (
+                          {!isTenantAdmin && profile.compatibility && (
                             <span
                               className={`px-2 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0 shadow ${
                                 profile.compatibility.score >= 75
@@ -522,7 +536,15 @@ export default function TenantSearchPage({ params, searchParams }) {
 
                         {/* Action Buttons */}
                         <div className="pt-3 border-t border-slate-100 flex items-center space-x-2">
-                          {conn?.status === 'accepted' ? (
+                          {isTenantAdmin ? (
+                            <Link
+                              href={`/tenant/${subdomain}/profile/${profile._id}`}
+                              className="flex-1 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-semibold text-xs flex items-center justify-center space-x-1 hover:bg-slate-100 transition"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>View Member Profile</span>
+                            </Link>
+                          ) : conn?.status === 'accepted' ? (
                             <Link
                               href={`/tenant/${subdomain}/dashboard`}
                               className="flex-1 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-xs flex items-center justify-center space-x-1"
@@ -552,18 +574,20 @@ export default function TenantSearchPage({ params, searchParams }) {
                             </button>
                           )}
 
-                          <button
-                            type="button"
-                            onClick={() => handleToggleShortlist(profile._id)}
-                            title={profile.isShortlisted ? 'Remove from Shortlist' : 'Shortlist Profile'}
-                            className={`p-2 rounded-xl border transition ${
-                              profile.isShortlisted
-                                ? 'bg-amber-50 border-amber-300 text-amber-600'
-                                : 'border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50'
-                            }`}
-                          >
-                            <Bookmark className={`w-4 h-4 ${profile.isShortlisted ? 'fill-amber-500' : ''}`} />
-                          </button>
+                          {!isTenantAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleShortlist(profile._id)}
+                              title={profile.isShortlisted ? 'Remove from Shortlist' : 'Shortlist Profile'}
+                              className={`p-2 rounded-xl border transition ${
+                                profile.isShortlisted
+                                  ? 'bg-amber-50 border-amber-300 text-amber-600'
+                                  : 'border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <Bookmark className={`w-4 h-4 ${profile.isShortlisted ? 'fill-amber-500' : ''}`} />
+                            </button>
+                          )}
 
                           <Link
                             href={`/tenant/${subdomain}/profile/${profile._id}`}

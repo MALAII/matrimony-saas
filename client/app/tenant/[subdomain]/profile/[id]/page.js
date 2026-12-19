@@ -51,6 +51,20 @@ export default function ProfileDetailsPage({ params }) {
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [portalError, setPortalError] = useState(null);
   const [authTrigger, setAuthTrigger] = useState({ open: false, mode: 'login', seq: 0 });
+  const [isTenantAdmin, setIsTenantAdmin] = useState(false);
+
+  useEffect(() => {
+    const syncRole = () => {
+      setIsTenantAdmin(getAuthSession(subdomain).user?.role === 'tenant_admin');
+    };
+    syncRole();
+    window.addEventListener('matrimony-auth-changed', syncRole);
+    window.addEventListener('storage', syncRole);
+    return () => {
+      window.removeEventListener('matrimony-auth-changed', syncRole);
+      window.removeEventListener('storage', syncRole);
+    };
+  }, [subdomain]);
 
   const loadData = useCallback(async () => {
     try {
@@ -506,7 +520,19 @@ export default function ProfileDetailsPage({ params }) {
                 )}
 
                 {/* Connection Action State */}
-                {conn?.status === 'accepted' ? (
+                {isTenantAdmin ? (
+                  <div className="space-y-2">
+                    <div className="w-full py-2.5 px-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 font-semibold text-xs text-center">
+                      Viewing as Agency Admin
+                    </div>
+                    <Link
+                      href={`/tenant/${subdomain}/admin`}
+                      className="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center hover:bg-slate-800 transition"
+                    >
+                      Back to Agency Admin
+                    </Link>
+                  </div>
+                ) : conn?.status === 'accepted' ? (
                   <div className="space-y-2">
                     <div className="w-full py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center space-x-1.5">
                       <CheckCircle2 className="w-4 h-4" />
@@ -614,8 +640,8 @@ export default function ProfileDetailsPage({ params }) {
 
           {/* Right Column: Full Matrimonial Biodata */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Smart Compatibility Scorecard (visible when signed in viewing another profile) */}
-            {profile.compatibility && (
+            {/* Smart Compatibility Scorecard (visible to signed-in members viewing another profile) */}
+            {!isTenantAdmin && profile.compatibility && (
               <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
                   <div>
