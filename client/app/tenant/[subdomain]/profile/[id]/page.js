@@ -685,7 +685,7 @@ export default function ProfileDetailsPage({ params }) {
                 <span>About {profile.personal?.firstName}</span>
               </h3>
               <p className="text-slate-600 leading-relaxed text-sm">
-                {profile.personal?.aboutMe || 'Looking for an understanding, educated, and family-oriented companion to share life journeys together.'}
+                {profile.personal?.aboutMe || 'Not specified yet.'}
               </p>
             </div>
 
@@ -695,27 +695,38 @@ export default function ProfileDetailsPage({ params }) {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm">
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Age / Height</span>
-                  <p className="font-bold text-slate-800 mt-1">{age} yrs, {profile.personal?.heightCm} cm</p>
+                  <p className="font-bold text-slate-800 mt-1">
+                    {age ? `${age} yrs` : 'Not Specified'}
+                    {profile.personal?.heightCm ? `, ${profile.personal.heightCm} cm` : ''}
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Marital Status</span>
-                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.personal?.maritalStatus?.replace('_', ' ')}</p>
+                  <p className="font-bold text-slate-800 mt-1 capitalize">
+                    {profile.personal?.maritalStatus
+                      ? profile.personal.maritalStatus.replace('_', ' ')
+                      : 'Not Specified'}
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Mother Tongue</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.personal?.motherTongue || 'Hindi'}</p>
+                  <p className="font-bold text-slate-800 mt-1">{profile.personal?.motherTongue || 'Not Specified'}</p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Location</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.location?.city}, {profile.location?.state}</p>
+                  <p className="font-bold text-slate-800 mt-1">
+                    {[profile.location?.city, profile.location?.state].filter(Boolean).join(', ') || 'Not Specified'}
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Diet Habit</span>
-                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.lifestyle?.diet?.replace('_', ' ') || 'Vegetarian'}</p>
+                  <p className="font-bold text-slate-800 mt-1 capitalize">
+                    {profile.lifestyle?.diet ? profile.lifestyle.diet.replace('_', ' ') : 'Not Specified'}
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Citizenship</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.location?.citizenship || 'Indian'}</p>
+                  <p className="font-bold text-slate-800 mt-1">{profile.location?.citizenship || 'Not Specified'}</p>
                 </div>
               </div>
             </div>
@@ -726,11 +737,14 @@ export default function ProfileDetailsPage({ params }) {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm">
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Religion</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.religious?.religion}</p>
+                  <p className="font-bold text-slate-800 mt-1">{profile.religious?.religion || 'Not Specified'}</p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Caste / Subcaste</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.religious?.caste || 'Open to All'} {profile.religious?.subCaste && `(${profile.religious.subCaste})`}</p>
+                  <p className="font-bold text-slate-800 mt-1">
+                    {profile.religious?.caste || 'Not Specified'}
+                    {profile.religious?.subCaste ? ` (${profile.religious.subCaste})` : ''}
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Gotra</span>
@@ -746,7 +760,11 @@ export default function ProfileDetailsPage({ params }) {
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Manglik Status</span>
-                  <p className="font-bold text-slate-800 mt-1 uppercase">{profile.religious?.manglik || 'No'}</p>
+                  <p className="font-bold text-slate-800 mt-1 capitalize">
+                    {profile.religious?.manglik
+                      ? profile.religious.manglik.replace('_', ' ')
+                      : 'Not Specified'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -757,15 +775,19 @@ export default function ProfileDetailsPage({ params }) {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm">
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Highest Education</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.professional?.highestEducation || 'Graduate'}</p>
+                  <p className="font-bold text-slate-800 mt-1">{profile.professional?.highestEducation || 'Not Specified'}</p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Occupation</span>
-                  <p className="font-bold text-slate-800 mt-1">{profile.professional?.occupation || 'Private Sector'}</p>
+                  <p className="font-bold text-slate-800 mt-1">{profile.professional?.occupation || 'Not Specified'}</p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Employed Sector</span>
-                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.professional?.employedIn || 'Private'}</p>
+                  <p className="font-bold text-slate-800 mt-1 capitalize">
+                    {profile.professional?.employedIn
+                      ? profile.professional.employedIn.replace('_', ' ')
+                      : 'Not Specified'}
+                  </p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Annual Income</span>
@@ -782,16 +804,18 @@ export default function ProfileDetailsPage({ params }) {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm">
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Family Type</span>
-                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.family?.familyType || 'Nuclear'}</p>
+                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.family?.familyType || 'Not Specified'}</p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Family Values</span>
-                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.family?.familyValues || 'Moderate'}</p>
+                  <p className="font-bold text-slate-800 mt-1 capitalize">{profile.family?.familyValues || 'Not Specified'}</p>
                 </div>
                 <div>
                   <span className="text-xs text-slate-400 uppercase font-semibold">Siblings</span>
                   <p className="font-bold text-slate-800 mt-1">
-                    {profile.family?.brothersCount || 0} Brother(s), {profile.family?.sistersCount || 0} Sister(s)
+                    {profile.family?.brothersCount != null || profile.family?.sistersCount != null
+                      ? `${profile.family?.brothersCount ?? 0} Brother(s), ${profile.family?.sistersCount ?? 0} Sister(s)`
+                      : 'Not Specified'}
                   </p>
                 </div>
                 <div>

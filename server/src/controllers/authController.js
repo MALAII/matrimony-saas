@@ -116,7 +116,7 @@ const register = async (req, res) => {
     if (profileFor !== undefined && (typeof profileFor !== 'string' || !['self', 'son', 'daughter', 'brother', 'sister', 'friend', 'relative'].includes(profileFor))) {
       return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', message: 'Invalid profileFor value.' });
     }
-    if (employedIn !== undefined && (typeof employedIn !== 'string' || !['private', 'government', 'business', 'defence', 'self_employed', 'not_working'].includes(employedIn))) {
+    if (employedIn !== undefined && employedIn !== '' && (typeof employedIn !== 'string' || !['private', 'government', 'business', 'defence', 'self_employed', 'not_working'].includes(employedIn))) {
       return res.status(400).json({ success: false, code: 'VALIDATION_ERROR', message: 'Invalid employedIn value.' });
     }
 
@@ -182,12 +182,12 @@ const register = async (req, res) => {
         },
         professional: {
           highestEducation: typeof highestEducation === 'string' ? highestEducation.trim() : '',
-          employedIn: employedIn || 'private',
+          employedIn: employedIn || '',
           occupation: typeof occupation === 'string' ? occupation.trim() : '',
           annualIncome: incomeCheck.value
         },
         location: {
-          country: 'India',
+          country: '',
           state: typeof state === 'string' ? state.trim() : '',
           city: typeof city === 'string' ? city.trim() : ''
         }

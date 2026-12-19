@@ -497,7 +497,13 @@ export default function TenantSearchPage({ params, searchParams }) {
                               {profile.personal?.firstName} {profile.personal?.lastName?.[0]}.
                             </h4>
                             <p className="text-xs text-white/90">
-                              {age} yrs • {profile.personal?.heightCm || 165} cm • {profile.religious?.caste || profile.religious?.religion}
+                              {[
+                                age ? `${age} yrs` : null,
+                                profile.personal?.heightCm ? `${profile.personal.heightCm} cm` : null,
+                                profile.religious?.caste || profile.religious?.religion || null
+                              ]
+                                .filter(Boolean)
+                                .join(' • ')}
                             </p>
                           </div>
 
@@ -520,17 +526,21 @@ export default function TenantSearchPage({ params, searchParams }) {
                         <div className="space-y-2 text-xs text-slate-600">
                           <div className="flex items-center space-x-2">
                             <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{profile.professional?.occupation || 'Private Sector Professional'}</span>
+                            <span className="truncate">{profile.professional?.occupation || 'Not Specified'}</span>
                           </div>
 
                           <div className="flex items-center space-x-2">
                             <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{profile.professional?.highestEducation || 'Graduate Degree'}</span>
+                            <span className="truncate">{profile.professional?.highestEducation || 'Not Specified'}</span>
                           </div>
 
                           <div className="flex items-center space-x-2">
                             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{profile.location?.city || 'Major City'}, {profile.location?.state || 'India'}</span>
+                            <span className="truncate">
+                              {[profile.location?.city, profile.location?.state || profile.location?.country]
+                                .filter(Boolean)
+                                .join(', ') || 'Not Specified'}
+                            </span>
                           </div>
                         </div>
 

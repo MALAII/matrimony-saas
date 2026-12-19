@@ -118,15 +118,19 @@ const sanitizeProfileUpdates = (body, existingUser) => {
       next.dob = parsedDob;
     }
     if (p.maritalStatus !== undefined) {
-      if (typeof p.maritalStatus !== 'string' || !ALLOWED_MARITAL_STATUS.has(p.maritalStatus)) {
+      if (typeof p.maritalStatus !== 'string' || (p.maritalStatus !== '' && !ALLOWED_MARITAL_STATUS.has(p.maritalStatus))) {
         return { ok: false, message: 'Invalid maritalStatus value.' };
       }
       next.maritalStatus = p.maritalStatus;
     }
     if (p.heightCm !== undefined) {
-      const h = parseBoundedNumber(p.heightCm, { min: 90, max: 250, field: 'heightCm' });
-      if (!h.ok) return h;
-      if (h.value !== undefined) next.heightCm = h.value;
+      if (p.heightCm === null || p.heightCm === '') {
+        next.heightCm = null;
+      } else {
+        const h = parseBoundedNumber(p.heightCm, { min: 90, max: 250, field: 'heightCm' });
+        if (!h.ok) return h;
+        if (h.value !== undefined) next.heightCm = h.value;
+      }
     }
     if (p.weightKg !== undefined) {
       if (p.weightKg === null || p.weightKg === '') {
@@ -165,7 +169,7 @@ const sanitizeProfileUpdates = (body, existingUser) => {
       }
     }
     if (r.manglik !== undefined) {
-      if (typeof r.manglik !== 'string' || !ALLOWED_MANGLIK.has(r.manglik)) {
+      if (typeof r.manglik !== 'string' || (r.manglik !== '' && !ALLOWED_MANGLIK.has(r.manglik))) {
         return { ok: false, message: 'Invalid manglik value.' };
       }
       next.manglik = r.manglik;
@@ -188,7 +192,7 @@ const sanitizeProfileUpdates = (body, existingUser) => {
       }
     }
     if (pr.employedIn !== undefined) {
-      if (typeof pr.employedIn !== 'string' || !ALLOWED_EMPLOYED_IN.has(pr.employedIn)) {
+      if (typeof pr.employedIn !== 'string' || (pr.employedIn !== '' && !ALLOWED_EMPLOYED_IN.has(pr.employedIn))) {
         return { ok: false, message: 'Invalid employedIn value.' };
       }
       next.employedIn = pr.employedIn;
@@ -225,13 +229,13 @@ const sanitizeProfileUpdates = (body, existingUser) => {
     const next = { ...base };
     const f = body.family;
     if (f.familyType !== undefined) {
-      if (typeof f.familyType !== 'string' || !ALLOWED_FAMILY_TYPE.has(f.familyType)) {
+      if (typeof f.familyType !== 'string' || (f.familyType !== '' && !ALLOWED_FAMILY_TYPE.has(f.familyType))) {
         return { ok: false, message: 'Invalid familyType value.' };
       }
       next.familyType = f.familyType;
     }
     if (f.familyValues !== undefined) {
-      if (typeof f.familyValues !== 'string' || !ALLOWED_FAMILY_VALUES.has(f.familyValues)) {
+      if (typeof f.familyValues !== 'string' || (f.familyValues !== '' && !ALLOWED_FAMILY_VALUES.has(f.familyValues))) {
         return { ok: false, message: 'Invalid familyValues value.' };
       }
       next.familyValues = f.familyValues;
@@ -245,9 +249,13 @@ const sanitizeProfileUpdates = (body, existingUser) => {
     }
     for (const k of ['brothersCount', 'sistersCount']) {
       if (f[k] !== undefined) {
-        const n = parseBoundedInt(f[k], { defaultValue: 0, min: 0, max: 25, field: k });
-        if (!n.ok) return n;
-        next[k] = n.value;
+        if (f[k] === null || f[k] === '') {
+          next[k] = null;
+        } else {
+          const n = parseBoundedInt(f[k], { defaultValue: 0, min: 0, max: 25, field: k });
+          if (!n.ok) return n;
+          next[k] = n.value;
+        }
       }
     }
     updates.family = next;
@@ -261,14 +269,14 @@ const sanitizeProfileUpdates = (body, existingUser) => {
     const next = { ...base };
     const l = body.lifestyle;
     if (l.diet !== undefined) {
-      if (typeof l.diet !== 'string' || !ALLOWED_DIETS.has(l.diet)) {
+      if (typeof l.diet !== 'string' || (l.diet !== '' && !ALLOWED_DIETS.has(l.diet))) {
         return { ok: false, message: 'Invalid diet value.' };
       }
       next.diet = l.diet;
     }
     for (const k of ['smoking', 'drinking']) {
       if (l[k] !== undefined) {
-        if (typeof l[k] !== 'string' || !ALLOWED_YES_NO_OCCASIONAL.has(l[k])) {
+        if (typeof l[k] !== 'string' || (l[k] !== '' && !ALLOWED_YES_NO_OCCASIONAL.has(l[k]))) {
           return { ok: false, message: `Invalid ${k} value.` };
         }
         next[k] = l[k];

@@ -33,10 +33,10 @@ const UserSchema = new mongoose.Schema({
     dob: { type: Date, required: true },
     maritalStatus: { 
       type: String, 
-      enum: ['never_married', 'divorced', 'widowed', 'separated'], 
-      default: 'never_married' 
+      enum: ['never_married', 'divorced', 'widowed', 'separated', ''], 
+      default: '' 
     },
-    heightCm: { type: Number, default: 165 },
+    heightCm: { type: Number, default: null },
     weightKg: { type: Number },
     motherTongue: { type: String, default: '' },
     aboutMe: { type: String, maxlength: 2000, default: '' }
@@ -44,13 +44,13 @@ const UserSchema = new mongoose.Schema({
 
   // Religious Details
   religious: {
-    religion: { type: String, required: true, default: 'Hindu' },
+    religion: { type: String, default: '' },
     caste: { type: String, default: '' },
     subCaste: { type: String, default: '' },
     gotra: { type: String, default: '' },
     rashi: { type: String, default: '' },
     nakshatra: { type: String, default: '' },
-    manglik: { type: String, enum: ['no', 'yes', 'anshik', 'dont_know'], default: 'dont_know' }
+    manglik: { type: String, enum: ['no', 'yes', 'anshik', 'dont_know', ''], default: '' }
   },
 
   // Professional Details
@@ -59,8 +59,8 @@ const UserSchema = new mongoose.Schema({
     educationField: { type: String, default: '' },
     employedIn: { 
       type: String, 
-      enum: ['private', 'government', 'business', 'defence', 'self_employed', 'not_working'],
-      default: 'private'
+      enum: ['private', 'government', 'business', 'defence', 'self_employed', 'not_working', ''],
+      default: ''
     },
     occupation: { type: String, default: '' },
     annualIncome: { type: Number, default: 0 },
@@ -69,27 +69,27 @@ const UserSchema = new mongoose.Schema({
 
   // Location
   location: {
-    country: { type: String, default: 'India' },
+    country: { type: String, default: '' },
     state: { type: String, default: '' },
     city: { type: String, default: '' },
-    citizenship: { type: String, default: 'Indian' }
+    citizenship: { type: String, default: '' }
   },
 
   // Family Info
   family: {
-    familyType: { type: String, enum: ['nuclear', 'joint'], default: 'nuclear' },
-    familyValues: { type: String, enum: ['traditional', 'moderate', 'liberal'], default: 'moderate' },
+    familyType: { type: String, enum: ['nuclear', 'joint', ''], default: '' },
+    familyValues: { type: String, enum: ['traditional', 'moderate', 'liberal', ''], default: '' },
     fatherStatus: { type: String, default: '' },
     motherStatus: { type: String, default: '' },
-    brothersCount: { type: Number, default: 0 },
-    sistersCount: { type: Number, default: 0 }
+    brothersCount: { type: Number, default: null },
+    sistersCount: { type: Number, default: null }
   },
 
   // Lifestyle
   lifestyle: {
-    diet: { type: String, enum: ['veg', 'non_veg', 'eggetarian', 'jain'], default: 'veg' },
-    smoking: { type: String, enum: ['no', 'occasionally', 'yes'], default: 'no' },
-    drinking: { type: String, enum: ['no', 'occasionally', 'yes'], default: 'no' }
+    diet: { type: String, enum: ['veg', 'non_veg', 'eggetarian', 'jain', ''], default: '' },
+    smoking: { type: String, enum: ['no', 'occasionally', 'yes', ''], default: '' },
+    drinking: { type: String, enum: ['no', 'occasionally', 'yes', ''], default: '' }
   },
 
   // Partner Preferences for Matching

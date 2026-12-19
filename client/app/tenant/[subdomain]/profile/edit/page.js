@@ -53,43 +53,43 @@ export default function EditProfilePage({ params }) {
         personal: {
           firstName: u.personal?.firstName || '',
           lastName: u.personal?.lastName || '',
-          maritalStatus: u.personal?.maritalStatus || 'never_married',
-          heightCm: u.personal?.heightCm || 165,
-          weightKg: u.personal?.weightKg || 60,
+          maritalStatus: u.personal?.maritalStatus || '',
+          heightCm: u.personal?.heightCm ?? '',
+          weightKg: u.personal?.weightKg ?? '',
           motherTongue: u.personal?.motherTongue || '',
           aboutMe: u.personal?.aboutMe || ''
         },
         religious: {
-          religion: u.religious?.religion || 'Hindu',
+          religion: u.religious?.religion || '',
           caste: u.religious?.caste || '',
           subCaste: u.religious?.subCaste || '',
           gotra: u.religious?.gotra || '',
           rashi: u.religious?.rashi || '',
           nakshatra: u.religious?.nakshatra || '',
-          manglik: u.religious?.manglik || 'dont_know'
+          manglik: u.religious?.manglik || ''
         },
         professional: {
           highestEducation: u.professional?.highestEducation || '',
           educationField: u.professional?.educationField || '',
-          employedIn: u.professional?.employedIn || 'private',
+          employedIn: u.professional?.employedIn || '',
           occupation: u.professional?.occupation || '',
           annualIncome: u.professional?.annualIncome || 0
         },
         location: {
           city: u.location?.city || '',
           state: u.location?.state || '',
-          country: u.location?.country || 'India'
+          country: u.location?.country || ''
         },
         family: {
-          familyType: u.family?.familyType || 'nuclear',
-          familyValues: u.family?.familyValues || 'moderate',
-          brothersCount: u.family?.brothersCount || 0,
-          sistersCount: u.family?.sistersCount || 0
+          familyType: u.family?.familyType || '',
+          familyValues: u.family?.familyValues || '',
+          brothersCount: u.family?.brothersCount ?? '',
+          sistersCount: u.family?.sistersCount ?? ''
         },
         lifestyle: {
-          diet: u.lifestyle?.diet || 'veg',
-          smoking: u.lifestyle?.smoking || 'no',
-          drinking: u.lifestyle?.drinking || 'no'
+          diet: u.lifestyle?.diet || '',
+          smoking: u.lifestyle?.smoking || '',
+          drinking: u.lifestyle?.drinking || ''
         },
         privacy: {
           photoVisibility: u.privacy?.photoVisibility || 'public',
@@ -146,8 +146,8 @@ export default function EditProfilePage({ params }) {
         profileFor: form.profileFor,
         personal: {
           ...form.personal,
-          heightCm: Number(form.personal.heightCm) || 165,
-          weightKg: Number(form.personal.weightKg) || undefined
+          heightCm: form.personal.heightCm === '' ? null : Number(form.personal.heightCm),
+          weightKg: form.personal.weightKg === '' ? null : Number(form.personal.weightKg)
         },
         religious: form.religious,
         professional: {
@@ -157,8 +157,8 @@ export default function EditProfilePage({ params }) {
         location: form.location,
         family: {
           ...form.family,
-          brothersCount: Number(form.family.brothersCount) || 0,
-          sistersCount: Number(form.family.sistersCount) || 0
+          brothersCount: form.family.brothersCount === '' ? null : Number(form.family.brothersCount),
+          sistersCount: form.family.sistersCount === '' ? null : Number(form.family.sistersCount)
         },
         lifestyle: form.lifestyle,
         privacy: form.privacy,
@@ -487,6 +487,7 @@ export default function EditProfilePage({ params }) {
                     onChange={(e) => updateSection('personal', 'maritalStatus', e.target.value)}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"
                   >
+                    <option value="">Not Specified</option>
                     <option value="never_married">Never Married</option>
                     <option value="divorced">Divorced</option>
                     <option value="widowed">Widowed</option>
@@ -589,6 +590,7 @@ export default function EditProfilePage({ params }) {
                     onChange={(e) => updateSection('religious', 'manglik', e.target.value)}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"
                   >
+                    <option value="">Not Specified</option>
                     <option value="no">No</option>
                     <option value="yes">Yes</option>
                     <option value="anshik">Anshik</option>
@@ -654,6 +656,7 @@ export default function EditProfilePage({ params }) {
                     onChange={(e) => updateSection('lifestyle', 'diet', e.target.value)}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"
                   >
+                    <option value="">Not Specified</option>
                     <option value="veg">Pure Vegetarian</option>
                     <option value="eggetarian">Eggetarian</option>
                     <option value="non_veg">Non-Vegetarian</option>
