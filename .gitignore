@@ -1,0 +1,49 @@
+# Environment variables & secrets (keep templates only)
+.env
+.env.*
+*.env
+!.env.example
+!client/.env.example
+!server/.env.example
+
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Next.js & build outputs
+.next/
+client/.next/
+client/out/
+dist/
+build/
+coverage/
+
+# Uploaded files, member photos & KYC documents
+uploads/
+server/uploads/
+
+# Keys, certificates & database dumps
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.sql
+*.sqlite
+*.db
+*.bak
+
+# Logs, caches & OS files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
